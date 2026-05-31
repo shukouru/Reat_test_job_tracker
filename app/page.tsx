@@ -1,65 +1,101 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+
+type Job = {
+  company: string;
+  status: string;
+};
 
 export default function Home() {
+  const [company, setCompany] = useState("");
+  const [status, setStatus] = useState("Not Applied");
+  const [jobs, setJobs] = useState<Job[]>([]);
+
+  function addJob() {
+    if (company.trim() === "") {
+      return;
+    }
+
+    const newJob = {
+      company: company,
+      status: status,
+    };
+
+    setJobs([...jobs, newJob]);
+    setCompany("");
+    setStatus("Not Applied");
+  }
+
+  function deleteJob(indexToDelete: number) {
+    const updatedJobs = jobs.filter((job, index) => index !== indexToDelete);
+    setJobs(updatedJobs);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen bg-gray-100 p-8">
+      <div className="mx-auto max-w-xl rounded-xl bg-white p-6 shadow">
+        <h1 className="mb-6 text-3xl font-bold">Job Tracker</h1>
+
+        <div className="mb-4">
+          <label className="mb-2 block font-medium">Company Name</label>
+          <input
+            className="w-full rounded border p-2"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            placeholder="Example: Accenture"
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <div className="mb-4">
+          <label className="mb-2 block font-medium">Status</label>
+          <select
+            className="w-full rounded border p-2"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <option>Not Applied</option>
+            <option>Applied</option>
+            <option>Interview</option>
+            <option>Rejected</option>
+            <option>Offer</option>
+          </select>
         </div>
-      </main>
-    </div>
+
+        <button
+          onClick={addJob}
+          className="mb-6 w-full rounded bg-black p-2 text-white"
+        >
+          Add Job
+        </button>
+
+        <h2 className="mb-3 text-xl font-semibold">Applications</h2>
+
+        {jobs.length === 0 ? (
+          <p className="text-gray-500">No jobs added yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {jobs.map((job, index) => (
+              <div
+                key={index}
+                className="flex items-center justify-between rounded border p-3"
+              >
+                <div>
+                  <h3 className="font-bold">{job.company}</h3>
+                  <p className="text-sm text-gray-600">{job.status}</p>
+                </div>
+
+                <button
+                  onClick={() => deleteJob(index)}
+                  className="rounded bg-red-500 px-3 py-1 text-white"
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
   );
 }
